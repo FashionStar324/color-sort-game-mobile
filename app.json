@@ -25,7 +25,9 @@
       "package": "com.fashionstar324.colorsort"
     },
     "plugins": [
-      "expo-router"
+      "expo-router",
+      "expo-asset",
+      "expo-font"
     ]
   }
 }
