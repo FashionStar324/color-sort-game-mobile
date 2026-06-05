@@ -171,7 +171,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     paddingBottom: 8,
-    userSelect: 'none',
   },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   loadingText: { color: '#94a3b8', fontSize: 14 },
