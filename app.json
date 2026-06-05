@@ -25,10 +25,7 @@
       "package": "com.fashionstar324.colorsort"
     },
     "plugins": [
-      "expo-router",
-      [
-        "react-native-reanimated"
-      ]
+      "expo-router"
     ]
   }
 }
