@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import {
-  StyleSheet, View, Text, Pressable, useWindowDimensions, LayoutChangeEvent,
+  StyleSheet, View, Text, Pressable, useWindowDimensions,
 } from 'react-native'
 import { GestureDetector, Gesture } from 'react-native-gesture-handler'
 import { ColorSortLogic, LogicSnapshot } from '../game/ColorSortLogic'
@@ -69,17 +69,7 @@ export default function ColorSortGame({ onScore, onMilestone }: Props) {
     if (!logic || !snap) return
 
     if (snap.winState) {
-      // Check Next Level button hit — card dims match WinOverlay in renderer
-      const ch = snap.newZoneName ? 240 : 200
-      const cw = Math.min(canvasW - 48, 320)
-      const cx = (canvasW - cw) / 2
-      const cy = (CANVAS_H - ch) / 2
-      const btnX = cx + cw / 2 - 80
-      const btnY = cy + ch - 52
-      const { x, y } = e
-      if (x >= btnX && x <= btnX + 160 && y >= btnY && y <= btnY + 40) {
-        logic.tapNextLevel()
-      }
+      logic.tapNextLevel()
       return
     }
 
@@ -110,47 +100,41 @@ export default function ColorSortGame({ onScore, onMilestone }: Props) {
         <View style={styles.chip}>
           <Text style={styles.chipText}>Moves {snap.moves}</Text>
         </View>
-        <View style={[styles.chip, styles.scoreChip]}>
-          <Text style={styles.scoreText}>
-            {snap.winState
-              ? `Score ${Math.max(1000 - snap.moves * 10, 100)}`
-              : 'Score —'}
-          </Text>
-        </View>
       </View>
 
-      {/* Game canvas */}
-      <GestureDetector gesture={tap}>
-        <View style={{ width: canvasW, height: CANVAS_H }}>
-          <ColorSortRenderer
-            snapshot={snap}
-            width={canvasW}
-            height={CANVAS_H}
-            tubeRects={tubeRects}
-            now={now}
-          />
-        </View>
-      </GestureDetector>
-
-      {/* Win overlay labels (text drawn outside Skia for font simplicity) */}
-      {snap.winState && (
-        <View style={[styles.winLabels, { width: canvasW, top: -(CANVAS_H) }]}
-          pointerEvents="none">
-          <View style={styles.winCard}>
-            <Text style={styles.winTitle}>Level {snap.level} Complete!</Text>
-            <Text style={styles.winMoves}>Moves: {snap.moves}</Text>
-            <Text style={styles.winScore}>
-              Score: {Math.max(1000 - snap.moves * 10, 100)}
-            </Text>
-            {snap.newZoneName && (
-              <Text style={styles.zoneUnlock}>
-                ★  New Zone: {snap.newZoneName}  ★
-              </Text>
-            )}
-            <Text style={styles.nextBtnLabel}>Level {snap.level + 1} →</Text>
+      {/* Game canvas + win overlay */}
+      <View style={{ width: canvasW, height: CANVAS_H }}>
+        <GestureDetector gesture={tap}>
+          <View style={{ width: canvasW, height: CANVAS_H }}>
+            <ColorSortRenderer
+              snapshot={snap}
+              width={canvasW}
+              height={CANVAS_H}
+              tubeRects={tubeRects}
+              now={now}
+            />
           </View>
-        </View>
-      )}
+        </GestureDetector>
+
+        {snap.winState && (
+          <View style={StyleSheet.absoluteFillObject} pointerEvents="none">
+            <View style={styles.winOverlay}>
+              <View style={styles.winCard}>
+                <Text style={styles.winTitle}>Level {snap.level} Complete!</Text>
+                <Text style={styles.winMoves}>Moves: {snap.moves}</Text>
+                {snap.newZoneName && (
+                  <Text style={styles.zoneUnlock}>
+                    ★  New Zone: {snap.newZoneName}  ★
+                  </Text>
+                )}
+                <View style={styles.nextBtn}>
+                  <Text style={styles.nextBtnLabel}>Level {snap.level + 1} →</Text>
+                </View>
+              </View>
+            </View>
+          </View>
+        )}
+      </View>
 
       {/* Controls */}
       <View style={styles.controls}>
@@ -188,8 +172,6 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   chipText: { color: '#cbd5e1', fontSize: 13, fontWeight: '600' },
-  scoreChip: { backgroundColor: 'rgba(245,158,11,0.15)' },
-  scoreText: { color: '#fcd34d', fontSize: 13, fontWeight: '600' },
 
   controls: {
     flexDirection: 'row',
@@ -206,22 +188,33 @@ const styles = StyleSheet.create({
   },
   btnText: { color: '#fff', fontSize: 14, fontWeight: '600' },
 
-  // Win overlay text (positioned on top of Skia canvas)
-  winLabels: {
-    position: 'absolute',
-    height: CANVAS_H,
+  winOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.65)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  winCard: { alignItems: 'center', gap: 8 },
+  winCard: {
+    backgroundColor: '#1e293b',
+    borderRadius: 16,
+    borderWidth: 2,
+    borderColor: '#4ade80',
+    paddingVertical: 28,
+    paddingHorizontal: 32,
+    alignItems: 'center',
+    gap: 10,
+    width: '80%',
+    maxWidth: 320,
+  },
   winTitle: { color: '#fff', fontSize: 22, fontWeight: 'bold' },
   winMoves: { color: '#94a3b8', fontSize: 14 },
-  winScore: { color: '#fbbf24', fontSize: 17, fontWeight: 'bold' },
   zoneUnlock: { color: '#c77dff', fontSize: 13, fontWeight: 'bold' },
-  nextBtnLabel: {
-    color: '#0f172a',
-    fontSize: 14,
-    fontWeight: 'bold',
-    marginTop: 16,
+  nextBtn: {
+    marginTop: 8,
+    backgroundColor: '#4ade80',
+    borderRadius: 8,
+    paddingVertical: 10,
+    paddingHorizontal: 32,
   },
+  nextBtnLabel: { color: '#0f172a', fontSize: 14, fontWeight: 'bold' },
 })

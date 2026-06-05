@@ -198,8 +198,6 @@ export class ColorSortLogic {
     )
     if (!won) return
 
-    const score = Math.max(1000 - this.moves * 10, 100)
-    this.callbacks.onScore(score)
     this.callbacks.onMilestone('level_complete')
 
     const nextPalette = getLevelConfig(this.level + 1).paletteIndex

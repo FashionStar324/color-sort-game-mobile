@@ -108,12 +108,23 @@ function TubeView({
 
       {/* Segments */}
       {tube.segments.map((color, si) => (
-        <SegmentView
-          key={si}
-          x={x + 2} y={y + h - (si + 1) * segH}
-          w={w - 4} h={segH}
-          color={color} isBottom={si === 0}
-        />
+        <Group key={si}>
+          <SegmentView
+            x={x + 2} y={y + h - (si + 1) * segH}
+            w={w - 4} h={segH}
+            color={color} isBottom={si === 0}
+          />
+          {/* Divider between adjacent same-color segments */}
+          {si > 0 && tube.segments[si - 1] === color && (
+            <Rect
+              x={x + 6}
+              y={y + h - si * segH}
+              width={w - 12}
+              height={1.5}
+              color="rgba(0,0,0,0.4)"
+            />
+          )}
+        </Group>
       ))}
 
       {/* Animated incoming segment */}
@@ -163,35 +174,10 @@ function TubeView({
   )
 }
 
-// ── Win Overlay ───────────────────────────────────────────────────────────
-
-function WinOverlay({ W, H, newZoneName }: { W: number; H: number; newZoneName: string | null }) {
-  const ch = newZoneName ? 240 : 200
-  const cw = Math.min(W - 48, 320)
-  const cx = (W - cw) / 2
-  const cy = (H - ch) / 2
-  const btnY = cy + ch - 52
-
-  return (
-    <Group>
-      <Rect x={0} y={0} width={W} height={H} color="rgba(0,0,0,0.65)" />
-
-      {/* Card background */}
-      <RoundedRect x={cx} y={cy} width={cw} height={ch} r={16} color="#1e293b" />
-
-      {/* Card border */}
-      <RoundedRect x={cx} y={cy} width={cw} height={ch} r={16} color="#4ade80" style="stroke" strokeWidth={2} />
-
-      {/* Next Level button */}
-      <RoundedRect x={cx + cw / 2 - 80} y={btnY} width={160} height={40} r={8} color="#4ade80" />
-    </Group>
-  )
-}
-
 // ── Main Renderer ──────────────────────────────────────────────────────────
 
 export default function ColorSortRenderer({ snapshot, width: W, height: H, tubeRects, now }: Props) {
-  const { tubes, selected, animation, shake, paletteIndex, winState, newZoneName } = snapshot
+  const { tubes, selected, animation, shake, paletteIndex } = snapshot
 
   const [bgTop, bgBot] = ZONE_BACKGROUNDS[paletteIndex] ?? ZONE_BACKGROUNDS[0]
 
@@ -217,8 +203,6 @@ export default function ColorSortRenderer({ snapshot, width: W, height: H, tubeR
         />
       ))}
 
-      {/* Win overlay (Skia layer — buttons drawn here, text in RN layer above) */}
-      {winState && <WinOverlay W={W} H={H} newZoneName={newZoneName} />}
     </Canvas>
   )
 }
